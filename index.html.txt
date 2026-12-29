@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FF Services</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root { --navy:#0a1f44; --border:#d9dde5; --muted:#6b7280; --card:#f3f4f6; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif; background:#ffffff; color:#111827; }
+  .wrap { max-width:900px; margin:0 auto; border:0.5px solid var(--border); border-radius:12px; overflow:hidden; min-height:100vh; display:flex; flex-direction:column; }
+  nav { display:flex; align-items:center; justify-content:space-between; padding:1rem 1.5rem; border-bottom:0.5px solid var(--border); }
+  .brand { font-weight:600; font-size:16px; color:var(--navy); cursor:pointer; }
+  .links { display:flex; gap:20px; }
+  .links span { font-size:13px; color:var(--muted); cursor:pointer; }
+  .links span.active { color:var(--navy); }
+  .hero { background:var(--navy); padding:3rem 1.5rem; text-align:center; }
+  .hero h1 { color:#fff; font-size:24px; font-weight:600; margin:0 0 10px; }
+  .hero p { color:#c7d0e0; font-size:14px; margin:0 auto 20px; max-width:320px; line-height:1.6; }
+  .btn { background:#fff; color:var(--navy); border:none; padding:10px 22px; border-radius:6px; font-size:13px; font-weight:600; cursor:pointer; }
+  .btn-navy { background:var(--navy); color:#fff; }
+  .btn-outline { background:#fff; color:var(--navy); border:1px solid var(--navy); }
+  main { flex:1; padding:2rem 1.5rem; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; max-width:260px; margin:0 auto; }
+  .card { background:var(--card); border-radius:10px; padding:1rem; text-align:center; cursor:pointer; }
+  .circle { width:36px; height:36px; border-radius:50%; background:var(--navy); display:flex; align-items:center; justify-content:center; margin:0 auto 10px; color:#fff; font-size:16px; }
+  .card .t { font-weight:600; font-size:14px; margin:0 0 4px; }
+  .card .d { font-size:12px; color:var(--muted); margin:0; }
+  footer { border-top:0.5px solid var(--border); padding:1rem 1.5rem; text-align:center; font-size:12px; color:var(--muted); }
+  .page { display:none; }
+  .page.show { display:block; }
+  h2 { color:var(--navy); font-size:20px; margin:0 0 16px; text-align:center; }
+  .list { max-width:320px; margin:0 auto; display:flex; flex-direction:column; gap:10px; }
+  .row { background:var(--card); border-radius:10px; padding:14px 16px; text-align:center; font-weight:600; color:var(--navy); cursor:pointer; }
+  .back { display:block; text-align:center; margin-top:20px; font-size:13px; color:var(--navy); cursor:pointer; text-decoration:underline; }
+  .center { text-align:center; }
+  #qrbox { display:inline-block; padding:12px; background:#fff; border:1px solid var(--border); border-radius:10px; }
+  .upi { font-size:12px; color:var(--muted); margin:10px 0 14px; }
+  .utr { max-width:320px; margin:20px auto 0; text-align:left; }
+  .utr label { font-size:13px; color:var(--navy); font-weight:600; }
+  .utr input { width:100%; padding:10px; margin:6px 0 10px; border:1px solid var(--border); border-radius:6px; font-size:14px; }
+  #msg { font-size:13px; margin-top:8px; }
+  .err { color:#c0262d; }
+  .ok { color:#157f3b; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <div class="brand" onclick="go('home')">FF Services</div>
+    <div class="links">
+      <span class="active" onclick="go('home')">Home</span>
+      <span onclick="go('stores')">Stores</span>
+      <span>About</span>
+      <span>Contact</span>
+    </div>
+  </nav>
+
+  <main>
+    <!-- PAGE 1: HOME -->
+    <div id="home" class="page show" style="margin:-2rem -1.5rem 0;">
+      <div class="hero">
+        <h1>FF Services</h1>
+        <p>Reliable, professional solutions tailored to your business needs.</p>
+        <button class="btn">Contact us</button>
+      </div>
+      <div style="padding:2rem 1.5rem;">
+        <div class="cards">
+          <div class="card" onclick="go('stores')">
+            <div class="circle">&#128722;</div>
+            <p class="t">Store</p>
+            <p class="d">Placeholder description text here.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE 2: STORES -->
+    <div id="stores" class="page">
+      <h2>Store</h2>
+      <div class="list">
+        <div class="row" onclick="openOption('Drip Wire')">Drip Wire</div>
+        <div class="row" onclick="openOption('Hunter Mode OFC')">Hunter Mode OFC</div>
+      </div>
+      <span class="back" onclick="go('home')">Back</span>
+    </div>
+
+    <!-- PAGE 3: OPTION DETAIL -->
+    <div id="detail" class="page">
+      <h2 id="optname"></h2>
+      <div class="list">
+        <div class="row" onclick="openPay(10)">Trial 10</div>
+        <div class="row" onclick="openPay(149)">Price &#8377;149</div>
+      </div>
+      <span class="back" onclick="go('stores')">Back</span>
+    </div>
+
+    <!-- PAGE 4: PAY -->
+    <div id="pay" class="page">
+      <h2 id="paytitle"></h2>
+      <div class="center">
+        <div id="qrbox"></div>
+        <div class="upi">UPI ID: 8817549754@fam</div>
+        <button class="btn btn-outline" onclick="downloadQR()">Download QR</button>
+      </div>
+      <div class="utr">
+        <label for="utr">Enter UTR number</label>
+        <input id="utr" type="text" inputmode="numeric" maxlength="12" placeholder="12-digit UTR" oninput="this.value=this.value.replace(/\D/g,'')">
+        <button class="btn btn-navy" onclick="submitUTR()">Submit</button>
+        <div id="msg"></div>
+      </div>
+      <span class="back" onclick="go('detail')">Back</span>
+    </div>
+  </main>
+
+  <footer>FF Services. All rights reserved.</footer>
+</div>
+
+<script>
+  var currentAmount = 10;
+
+  function go(id) {
+    document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('show'); });
+    document.getElementById(id).classList.add('show');
+    window.scrollTo(0,0);
+  }
+
+  function openOption(name) {
+    document.getElementById('optname').textContent = name;
+    go('detail');
+  }
+
+  function openPay(amount) {
+    currentAmount = amount;
+    document.getElementById('paytitle').textContent = 'Scan to pay \u20B9' + amount;
+    var box = document.getElementById('qrbox');
+    box.innerHTML = '';
+    var link = 'upi://pay?pa=8817549754@fam&pn=FF%20Services&am=' + amount + '&cu=INR&tn=FF%20Services';
+    new QRCode(box, { text: link, width: 220, height: 220, colorDark: '#0a1f44', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+    document.getElementById('utr').value = '';
+    document.getElementById('msg').textContent = '';
+    go('pay');
+  }
+
+  function downloadQR() {
+    var box = document.getElementById('qrbox');
+    var canvas = box.querySelector('canvas');
+    var img = box.querySelector('img');
+    var url = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
+    if (!url) return;
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'ff-services-qr-' + currentAmount + '.png';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  function submitUTR() {
+    var v = document.getElementById('utr').value;
+    var m = document.getElementById('msg');
+    if (v.length !== 12) {
+      m.className = 'err';
+      m.textContent = 'Please enter a valid 12-digit UTR';
+    } else {
+      m.className = 'ok';
+      m.textContent = 'UTR submitted. We will verify your payment shortly.';
+    }
+  }
+</script>
+</body>
+</html>
