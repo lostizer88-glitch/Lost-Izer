@@ -40,9 +40,10 @@
   .utr { max-width:320px; margin:20px auto 0; text-align:left; }
   .utr label { font-size:13px; color:var(--navy); font-weight:600; }
   .utr input { width:100%; padding:10px; margin:6px 0 10px; border:1px solid var(--border); border-radius:6px; font-size:14px; }
-  #msg { font-size:13px; margin-top:8px; }
+  #msg, #smsg { font-size:13px; margin-top:8px; }
   .err { color:#c0262d; }
   .ok { color:#157f3b; }
+  #stitle { user-select:none; -webkit-user-select:none; }
 </style>
 </head>
 <body>
@@ -78,7 +79,7 @@
 
     <!-- PAGE 2: STORES -->
     <div id="stores" class="page">
-      <h2>Store</h2>
+      <h2 id="stitle">Store</h2>
       <div class="list">
         <div class="row" onclick="openOption('Drip Wire')">Drip Wire</div>
         <div class="row" onclick="openOption('Hunter Mode OFC')">Hunter Mode OFC</div>
@@ -112,6 +113,17 @@
       </div>
       <span class="back" onclick="go('detail')">Back</span>
     </div>
+
+    <!-- PAGE 5: SECRET -->
+    <div id="secret" class="page">
+      <h2>Enter code</h2>
+      <div class="utr">
+        <input id="scode" type="password" placeholder="Code">
+        <button class="btn btn-navy" onclick="checkCode()">Open</button>
+        <div id="smsg"></div>
+      </div>
+      <span class="back" onclick="go('stores')">Back</span>
+    </div>
   </main>
 
   <footer>FF Services. All rights reserved.</footer>
@@ -119,6 +131,9 @@
 
 <script>
   var currentAmount = 10;
+  var currentOption = '';
+  var TG = 'https://t.me/+oJ_jcgstFrliMDdl';
+  var CODE_HASH = 'ee735c1688a027db9a6c0f543e26aaaad219b793566feb83d7213804f538df63';
 
   function go(id) {
     document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('show'); });
@@ -127,6 +142,7 @@
   }
 
   function openOption(name) {
+    currentOption = name;
     document.getElementById('optname').textContent = name;
     go('detail');
   }
@@ -163,9 +179,45 @@
     if (v.length !== 12) {
       m.className = 'err';
       m.textContent = 'Please enter a valid 12-digit UTR';
-    } else {
+      return;
+    }
+    var text = 'New payment on FF Services\n'
+      + 'Store: ' + currentOption + '\n'
+      + 'Amount: Rs ' + currentAmount + '\n'
+      + 'UTR: ' + v;
+    var wa = 'https://wa.me/918817549754?text=' + encodeURIComponent(text);
+    m.className = 'ok';
+    m.textContent = 'Payment confirmed. Please wait 24 minutes.';
+    window.open(wa, '_blank');
+  }
+
+  /* secret: double tap on the word Store */
+  var lastTap = 0;
+  document.getElementById('stitle').addEventListener('click', function() {
+    var now = Date.now();
+    if (now - lastTap < 400) {
+      document.getElementById('scode').value = '';
+      document.getElementById('smsg').textContent = '';
+      go('secret');
+    }
+    lastTap = now;
+  });
+
+  async function sha256(s) {
+    var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+    return Array.from(new Uint8Array(buf)).map(function(b){ return b.toString(16).padStart(2,'0'); }).join('');
+  }
+
+  async function checkCode() {
+    var v = document.getElementById('scode').value.trim().toUpperCase();
+    var m = document.getElementById('smsg');
+    var h = await sha256(v);
+    if (h === CODE_HASH) {
       m.className = 'ok';
-      m.textContent = 'UTR submitted. We will verify your payment shortly.';
+      m.innerHTML = '<a href="' + TG + '" target="_blank" style="color:#0a1f44;font-weight:600;">Open Telegram</a>';
+    } else {
+      m.className = 'err';
+      m.textContent = 'Wrong code';
     }
   }
 </script>
